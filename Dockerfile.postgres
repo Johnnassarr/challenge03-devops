@@ -1,0 +1,36 @@
+# =============================================================================
+# Dockerfile para PostgreSQL Customizado - Mottu Database
+# =============================================================================
+# Este Dockerfile estende a imagem oficial do PostgreSQL com configurações
+# customizadas e scripts de inicialização
+# =============================================================================
+
+# Usa imagem oficial do PostgreSQL 15 (REQUISITO 8.1)
+FROM postgres:15-alpine
+
+# Metadados da imagem
+LABEL maintainer="DevOps Challenge 3 - RM556221"
+LABEL description="PostgreSQL Database para Mottu API"
+LABEL version="1.0"
+
+# Variáveis de ambiente para configuração do PostgreSQL
+ENV POSTGRES_DB=mottu-api
+ENV POSTGRES_USER=postgres
+ENV POSTGRES_PASSWORD=1234
+ENV PGDATA=/var/lib/postgresql/data
+
+# Cria diretório para scripts de inicialização
+RUN mkdir -p /docker-entrypoint-initdb.d
+
+# As configurações do PostgreSQL podem ser ajustadas via variáveis de ambiente
+# ou montando um arquivo postgresql.conf customizado no deploy
+
+# Expõe a porta padrão do PostgreSQL
+EXPOSE 5432
+
+# Healthcheck para verificar se o banco está aceitando conexões
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \
+  CMD pg_isready -U postgres || exit 1
+
+# O comando padrão é executado pela imagem base
+# A aplicação executará as migrations do Flyway automaticamente
